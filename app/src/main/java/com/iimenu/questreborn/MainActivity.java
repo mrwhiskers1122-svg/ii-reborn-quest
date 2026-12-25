@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);
 
         root.addView(text("ii REBORN", 30, ACCENT, Typeface.BOLD));
-        root.addView(text("Quest 2 host  ·  v1.3.0-quest.2  ·  ported from iimenu/project 1.3.0", 12, MUTED, Typeface.NORMAL));
+        root.addView(text("Quest 2 host  \u00b7  v1.3.0-quest.3  \u00b7  ported from iimenu/project 1.3.0", 12, MUTED, Typeface.NORMAL));
         root.addView(space(14));
 
         // ---------- status ----------
@@ -76,15 +76,15 @@ public class MainActivity extends Activity {
 
         // ---------- step 1 ----------
         LinearLayout s1 = card();
-        s1.addView(heading("1 · Developer Mode and Wireless Debugging"));
-        s1.addView(text("Turn on Developer Mode in the Meta Horizon app (Menu → Devices → your headset → Developer Mode). In the headset open Settings → System → Developer, turn on Wireless Debugging, then tap \"Pair device with pairing code\".", 13, TEXT, Typeface.NORMAL));
+        s1.addView(heading("1 \u00b7 Developer Mode and Wireless Debugging"));
+        s1.addView(text("Turn on Developer Mode in the Meta Horizon app (Menu \u2192 Devices \u2192 your headset \u2192 Developer Mode). In the headset open Settings \u2192 System \u2192 Developer, turn on Wireless Debugging, then tap \"Pair device with pairing code\".", 13, TEXT, Typeface.NORMAL));
         s1.addView(space(8));
         s1.addView(button("Open Developer Options", v -> openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)));
         root.addView(s1);
 
         // ---------- step 2: pair ----------
         LinearLayout s2 = card();
-        s2.addView(heading("2 · Pair with the pairing code"));
+        s2.addView(heading("2 \u00b7 Pair with the pairing code"));
         s2.addView(text("Type the address, port and 6-digit code from the \"Pair device with pairing code\" popup. Keep the popup open until pairing finishes.", 13, TEXT, Typeface.NORMAL));
         s2.addView(space(8));
         hostInput = edit("IP address (default 127.0.0.1)", InputType.TYPE_CLASS_TEXT);
@@ -101,7 +101,7 @@ public class MainActivity extends Activity {
 
         // ---------- step 3: connect ----------
         LinearLayout s3 = card();
-        s3.addView(heading("3 · Connect to the ADB shell"));
+        s3.addView(heading("3 \u00b7 Connect to the ADB shell"));
         s3.addView(text("After pairing, open the Wireless Debugging screen again and read the \"IP address & Port\" at the top (the port is different from the pairing port). Enter that port, or let the app find it with mDNS. Approve the \"Allow USB debugging\" prompt in the headset if it appears.", 13, TEXT, Typeface.NORMAL));
         s3.addView(space(8));
         connectPortInput = edit("Connect port (from Wireless Debugging screen)", InputType.TYPE_CLASS_NUMBER);
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
 
         // ---------- step 4: shell check ----------
         LinearLayout s4 = card();
-        s4.addView(heading("4 · Check ADB shell access"));
+        s4.addView(heading("4 \u00b7 Check ADB shell access"));
         s4.addView(text("Runs one test command through the paired ADB shell.", 13, TEXT, Typeface.NORMAL));
         s4.addView(space(8));
         shellButton = button("Check ADB shell", v -> doShellCheck());
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
 
         // ---------- step 5: overlay ----------
         LinearLayout s5 = card();
-        s5.addView(heading("5 · Start the menu overlay"));
+        s5.addView(heading("5 \u00b7 Start the menu overlay"));
         overlayStatus = text("Overlay permission: not granted", 13, TEXT, Typeface.NORMAL);
         s5.addView(overlayStatus);
         s5.addView(space(8));
@@ -162,6 +162,9 @@ public class MainActivity extends Activity {
         boolean can = Settings.canDrawOverlays(this);
         overlayStatus.setText("Overlay permission: " + (can ? "granted" : "not granted"));
         overlayStatus.setTextColor(can ? OK : TEXT);
+        if (bridge.isConnected()) {
+            ModEngine.get().clearStuckHeadlock();
+        }
     }
 
     private void refreshStatus() {
@@ -198,6 +201,7 @@ public class MainActivity extends Activity {
                 }
                 pairButton.setEnabled(true);
                 refreshStatus();
+                if (ok2) ModEngine.get().clearStuckHeadlock();
             });
         });
     }
@@ -213,6 +217,7 @@ public class MainActivity extends Activity {
         bridge.connect(host, port, (ok, message) -> {
             log(message);
             refreshStatus();
+            if (ok) ModEngine.get().clearStuckHeadlock();
         });
     }
 
@@ -221,6 +226,7 @@ public class MainActivity extends Activity {
         bridge.autoConnect((ok, message) -> {
             log(message);
             refreshStatus();
+            if (ok) ModEngine.get().clearStuckHeadlock();
         });
     }
 
