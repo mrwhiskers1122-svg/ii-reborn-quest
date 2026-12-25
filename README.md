@@ -11,6 +11,7 @@ Meta Quest 2 / 3 / Pro host app for runtime mods. It pairs with the headset's ow
   - `debug.oculus.refreshRate`, `textureWidth`, `textureHeight`, `foveation.level`, `twPoseLateLatch`, `allowGPU5` for render settings
 - Reads controller input with `getevent -lt` through the same shell.
 - These are headset-wide runtime properties, so the mods apply in every VR app, including Gilla and Gorilla Tag.
+- Always clears `debug.oculus.headlock` and the world scale when a mod is released, when the overlay closes, when the shell drops, and when the app opens while connected. A headlock left on locks the headset view and the Quest menu until a reboot; this build removes that stuck state.
 
 ## Tabs
 
@@ -21,14 +22,14 @@ Meta Quest 2 / 3 / Pro host app for runtime mods. It pairs with the headset's ow
 
 ## Usage
 
-1. Install the APK (`adb install -r iiRebornQuest-1.3.0-quest.2.apk`) or open it from the Quest Files app.
+1. Install the APK (`adb install -r iiRebornQuest-1.3.0-quest.3.apk`) or open it from the Quest Files app.
 2. In the app: turn on Developer Mode and Wireless Debugging, pair with the code, connect, allow "display over other apps", then press "Start menu overlay".
 3. In the panel, arm hold mods (they fire while you hold the shown key, for example Fly [RT]) or switch on instant mods (Player, Settings).
-4. Closing the overlay or pressing Reset Everything restores the headset properties.
+4. Closing the overlay or pressing Reset Everything restores the headset properties. If the Quest menu seems stuck, open the app while connected: it clears the view lock.
 
 ## How the mods work
 
-The mods do not patch game code. They drive the Quest VR runtime from the ADB shell, the same mechanism the Delta ADB menu uses (found by decompiling DeltaV67.apk: an ADB client that sends `setprop debug.oculus.*` and reads controller events with `getevent`). Release the key and the view returns to your real position. Anti-cheat may still detect or block them.
+The mods do not patch game code. They drive the Quest VR runtime from the ADB shell, the same mechanism the Delta ADB menu uses (found by decompiling DeltaVC7.apk: an ADB client that sends `setprop debug.oculus.*` and reads controller events with `getevent`). Release the key and the view returns to your real position. Anti-cheat may still detect or block them.
 
 ## Build
 
