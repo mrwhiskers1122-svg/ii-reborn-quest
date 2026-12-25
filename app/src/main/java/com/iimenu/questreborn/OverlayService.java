@@ -85,6 +85,7 @@ public class OverlayService extends Service {
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
@@ -149,13 +150,13 @@ public class OverlayService extends Service {
         titleView.setTextColor(accent);
         header.addView(titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView version = new TextView(this);
-        version.setText("v1.3.0 · QUEST");
+        version.setText("v1.3.0 \u00b7 QUEST");
         version.setTextSize(10);
         version.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
         version.setTextColor(0xFF9AA4B2);
         header.addView(version);
-        header.addView(headerButton("–", v -> toggleMinimized()));
-        header.addView(headerButton("×", v -> stopSelf()));
+        header.addView(headerButton("\u2013", v -> toggleMinimized()));
+        header.addView(headerButton("\u00d7", v -> stopSelf()));
         panel.addView(header);
         dragTouch = new DragTouch();
         header.setOnTouchListener(dragTouch);
@@ -268,7 +269,7 @@ public class OverlayService extends Service {
     private void toggleMinimized() {
         minimized = !minimized;
         body.setVisibility(minimized ? View.GONE : View.VISIBLE);
-        titleView.setText(minimized ? "ii REBORN ▸" : "ii REBORN");
+        titleView.setText(minimized ? "ii REBORN \u25b8" : "ii REBORN");
     }
 
     private void applyTheme(int index) {
@@ -293,8 +294,8 @@ public class OverlayService extends Service {
                 }
             }
         }
-        String state = connected ? "● ADB connected" : "○ ADB not connected — pair in the app";
-        statusView.setText(state + "  ·  " + armed + " on  ·  " + engine.scaleStatus());
+        String state = connected ? "\u25cf ADB connected" : "\u25cb ADB not connected \u2014 pair in the app";
+        statusView.setText(state + "  \u00b7  " + armed + " on  \u00b7  " + engine.scaleStatus());
         statusView.setTextColor(connected ? 0xFF00FF66 : 0xFFFFB74D);
     }
 
@@ -430,7 +431,7 @@ public class OverlayService extends Service {
         } else if (mod.kind == ModEngine.CHOICE_PROP || mod.kind == ModEngine.CHOICE_LOCAL) {
             int count = mod.valueCount();
             int cur = Math.max(0, Math.min(count - 1, engine.choiceOfInt(mod.id, mod.def)));
-            Button prev = arrow("◀", () -> {
+            Button prev = arrow("\u25c0", () -> {
                 engine.setChoice(mod, (cur - 1 + count) % count);
                 renderContent();
             });
@@ -442,7 +443,7 @@ public class OverlayService extends Service {
             value.setGravity(Gravity.CENTER);
             value.setPadding(dp(4), 0, dp(4), 0);
             value.setMinWidth(dp(58));
-            Button next = arrow("▶", () -> {
+            Button next = arrow("\u25b6", () -> {
                 engine.setChoice(mod, (cur + 1) % count);
                 renderContent();
             });
