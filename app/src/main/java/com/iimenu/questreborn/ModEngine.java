@@ -98,6 +98,24 @@ public final class ModEngine {
 
     private static final String GT_PACKAGE = "com.AnotherAxiom.GorillaTag";
 
+    /**
+     * Fully clears the headlock view offset. debug.oculus.* properties stay set until a
+     * reboot, so a headlock left on locks the headset view (and the Quest menu) to the
+     * head. Every exit path must send this reset.
+     */
+    private static final String HEADLOCK_RESET =
+            "setprop debug.oculus.headlock.translation.x 0"
+            + ";setprop debug.oculus.headlock.translation.y 0"
+            + ";setprop debug.oculus.headlock.translation.z 0"
+            + ";setprop debug.oculus.headlock.rotation.x 0"
+            + ";setprop debug.oculus.headlock.rotation.y 0"
+            + ";setprop debug.oculus.headlock.rotation.z 0"
+            + ";setprop debug.oculus.headlock 0";
+    private static final String SCALE_RESET =
+            "setprop debug.oculus.ipd 0.0640"
+            + ";setprop debug.oculus.vertOffsetMeters 0.0000"
+            + ";setprop debug.oculus.horizOffsetMeters 0.0000";
+
     // values
     private static final float NEUTRAL_IPD = 0.064f;
     private static final float TICK = 0.013888889f;
@@ -398,6 +416,8 @@ public final class ModEngine {
         lastScaleCmd = "";
         sendScaleRaw(NEUTRAL_IPD, 0f, 0f, true);
         FastShell.get().setOnLost(null);
+        // FastShell.stop() drops queued commands, so clear the headset props on a fresh stream too.
+        sendCleanupDirect();
         FastShell.get().stop();
     }
 
@@ -407,6 +427,20 @@ public final class ModEngine {
         posX = posY = posZ = 0f;
         tgtX = tgtY = tgtZ = 0f;
         velX = velY = velZ = 0f;
+        // The shell can drop while headlock is on. Clear it directly, or the view stays locked until a reboot.
+        sendCleanupDirect();
+    }
+
+    /** Clear headlock and world scale on a separate shell stream (FastShell may be down or stopping). */
+    private void sendCleanupDirect() {
+        if (AdbBridge.get().isConnected()) {
+            AdbBridge.get().shell(HEADLOCK_RESET + ";" + SCALE_RESET, (ok, message) -> { });
+        }
+    }
+
+    /** Clear a headlock left on the headset by an earlier run (app crash or lost shell). */
+    public void clearStuckHeadlock() {
+        sendCleanupDirect();
     }
 
     // ---------- persistence ----------
@@ -611,6 +645,8 @@ public final class ModEngine {
     /** Push the saved mod state to the headset again (after a reconnect). */
     public void reapplyAll() {
         if (!FastShell.get().isRunning()) return;
+        // Clear any headlock left over from an earlier run before re-applying the saved mods.
+        FastShell.get().send(HEADLOCK_RESET);
         for (Mod m : ALL) {
             if (m.kind == TOGGLE && m.prop != null) {
                 FastShell.get().send("setprop " + m.prop + " " + (isOn(m.id) ? m.onVal : m.offVal));
@@ -652,14 +688,8 @@ public final class ModEngine {
     }
 
     public synchronized void forceRelease() {
-        if (headlockOn && FastShell.get().isRunning()) {
-            FastShell.get().send("setprop debug.oculus.headlock.translation.x 0"
-                    + ";setprop debug.oculus.headlock.translation.y 0"
-                    + ";setprop debug.oculus.headlock.translation.z 0"
-                    + ";setprop debug.oculus.headlock.rotation.x 0"
-                    + ";setprop debug.oculus.headlock.rotation.y 0"
-                    + ";setprop debug.oculus.headlock.rotation.z 0"
-                    + ";setprop debug.oculus.headlock 0");
+        if (FastShell.get().isRunning()) {
+            FastShell.get().send(HEADLOCK_RESET);
         }
         headlockOn = false;
         lastMoveCmd = "";
